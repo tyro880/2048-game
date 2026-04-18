@@ -29,23 +29,64 @@ body {
     transform: translate(-50%, -50%);
 }
 
-.score {
+.score-container {
     width: 100%;
     display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.score, .high-score {
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-evenly;
-    flex-wrap: wrap;
-    font-size: 2rem;
+    justify-content: center;
+    flex: 1;
+    font-size: 1.5rem;
     text-align: center;
     padding: 10px;
+    border-radius: 8px;
+    background-color: rgba(0, 0, 0, 0.1);
 }
 
-.score-title {
-    width: 50%;
+.score-title, .high-score-title {
+    font-size: 1rem;
+    margin-bottom: 5px;
 }
 
-.score-value {
-    width: 50%;
+.score-value, .high-score-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.controls {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+.undo-btn {
+    padding: 10px 30px;
+    font-size: 1.2rem;
+    border: none;
+    border-radius: 8px;
+    background-color: #4CAF50;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.undo-btn:hover:not(:disabled) {
+    background-color: #45a049;
+    transform: scale(1.05);
+}
+
+.undo-btn:disabled {
+    background-color: #cccccc;
+    color: #666666;
+    cursor: not-allowed;
 }
 
 .result {

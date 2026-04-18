@@ -4,8 +4,11 @@ const gridItems = [
     ...document.querySelectorAll(".grid-item"),
 ];
 const score_val = document.querySelector(".score-value");
+const highScore_val = document.querySelector(".high-score-value");
+const undoBtn = document.getElementById("undo-btn");
 const result = document.querySelector(".result");
 let score = 0;
+let highScore = 0;
 let moves = 0;
 let moveFactor = 4;
 let options = [
@@ -13,6 +16,8 @@ let options = [
 ];
 let matrix = [];
 let prevMatrix;
+const history = [];
+const MAX_HISTORY = 3;
 
 let colors = [
     "#caf0f8",
@@ -59,9 +64,19 @@ if (rowIdx === rowIdx2 && colIdx === colIdx2) {
 matrix[rowIdx][colIdx].firstElementChild.textContent = 2;
 matrix[rowIdx2][colIdx2].firstElementChild.textContent = 2;
 
+// Load high score from localStorage
+const savedHighScore = localStorage.getItem('2048-high-score');
+if (savedHighScore) {
+    highScore = parseInt(savedHighScore);
+    highScore_val.innerText = highScore;
+}
+
 let availIndexes = updateAvailIndexes();
 
 updateColors();
+
+// Add event listener for undo button
+undoBtn.addEventListener('click', undoMove);
 
 // Make web page able to listen to keydown event
 document.addEventListener("keydown", moveBlocks);
@@ -82,6 +97,7 @@ function moveBlocks(e) {
     moves++;
     matrixVals = getCurrentMatrixValues();
     prevMatrix = matrixVals;
+    const prevScore = score;
 
     let col1 = arrayColumn(matrix, 0);
     let col2 = arrayColumn(matrix, 1);
@@ -122,6 +138,12 @@ function moveBlocks(e) {
     updateColors();
 
     let check = checkMatrixEquality(prevMatrix, matrixVals);
+
+    // Only save to history if matrix actually changed
+    if (!check) {
+        saveToHistory(prevMatrix, prevScore);
+        updateHighScore();
+    }
 
     if (availIndexes.length === 0 && check === true) {
         gameOver("loose");
@@ -352,5 +374,79 @@ function updateColors() {
                     colors[11];
             }
         }
+    }
+}
+
+// Save current state to history
+function saveToHistory(matrixValues, currentScore) {
+    // Deep clone the matrix values
+    const clonedMatrix = JSON.parse(JSON.stringify(matrixValues));
+    
+    history.push({
+        matrix: clonedMatrix,
+        score: currentScore
+    });
+    
+    // Keep only the last MAX_HISTORY steps
+    if (history.length > MAX_HISTORY) {
+        history.shift();
+    }
+    
+    // Enable undo button
+    updateUndoButton();
+}
+
+// Update undo button state
+function updateUndoButton() {
+    if (history.length > 0) {
+        undoBtn.disabled = false;
+    } else {
+        undoBtn.disabled = true;
+    }
+}
+
+// Undo the last move
+function undoMove() {
+    if (history.length === 0) {
+        return;
+    }
+    
+    // Get the last state from history
+    const lastState = history.pop();
+    const prevMatrix = lastState.matrix;
+    const prevScore = lastState.score;
+    
+    // Restore the matrix
+    setMatrixValues(prevMatrix);
+    
+    // Restore the score
+    score = prevScore;
+    score_val.innerText = score;
+    
+    // Update colors
+    updateColors();
+    
+    // Update undo button state
+    updateUndoButton();
+    
+    // Clear result message
+    result.innerText = "";
+}
+
+// Set matrix values from a 2D array
+function setMatrixValues(matrixValues) {
+    for (let i = 0; i < 4; i++) {
+        for (let j = 0; j < 4; j++) {
+            matrix[i][j].firstElementChild.innerText = matrixValues[i][j];
+        }
+    }
+}
+
+// Update high score
+function updateHighScore() {
+    if (score > highScore) {
+        highScore = score;
+        highScore_val.innerText = highScore;
+        localStorage.setItem('2048-high-score', highScore.toString());
     }
 }
